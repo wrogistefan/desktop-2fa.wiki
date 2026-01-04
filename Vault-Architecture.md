@@ -1,74 +1,65 @@
-# Vault Architecture
+## Vault Architecture
 
-desktop‑2fa uses a secure, modern, and fully documented vault format designed for long‑term stability and reproducibility.
-
----
-
-## 🔐 Encryption
-
-The vault is encrypted using:
-
-- **AES‑256‑GCM** for authenticated encryption  
-- **Argon2id** for password‑based key derivation  
-- **Random 256‑bit salt**  
-- **Random 96‑bit nonce** per encryption  
-
-AES‑GCM ensures confidentiality + integrity.  
-Argon2id protects against brute‑force attacks.
+The vault is a compact, versioned, encrypted file that stores all TOTP entries.  
+It is designed for long‑term stability, reproducibility, and offline operation.
 
 ---
 
-## 📁 Vault File Structure
+## Encryption
 
-The vault file (`vault.bin`) contains:
+The vault uses modern, authenticated encryption:
+
+- **AES‑256‑GCM** — provides confidentiality + integrity  
+- **Argon2id** — password‑based key derivation  
+- **Random 256‑bit salt** — unique per vault  
+- **Random 96‑bit nonce** — unique per encryption operation  
+
+AES‑GCM ensures that vault contents cannot be modified without detection.  
+Argon2id protects against brute‑force attacks and GPU cracking.
+
+---
+
+## File Structure
+
+The vault file contains:
 
 1. **Header**
-   - magic bytes (`D2FA`)
-   - version number
-   - Argon2 parameters (time, memory, parallelism)
-   - salt
+   - Magic bytes: `D2FA`
+   - Vault format version
+   - Argon2 parameters:
+     - time cost  
+     - memory cost  
+     - parallelism  
+   - Salt (256‑bit)
 
-2. **Encrypted Payload**
-   - list of TOTP entries
-   - metadata
-   - timestamps
+2. **Encrypted payload (AES‑GCM)**
+   - List of TOTP entries
+   - Each entry includes:
+     - issuer  
+     - account name  
+     - Base32 secret  
+     - algorithm (SHA1 / SHA256 / SHA512)  
+     - digits  
+     - period  
+   - Authentication tag (GCM)
 
-3. **Authentication Tag**
-   - GCM tag verifying integrity
-
----
-
-## 🔄 Migrations
-
-The vault format includes a version field, allowing:
-
-- future upgrades  
-- backward‑compatible migrations  
-- safe schema evolution  
-
-If a migration is required, desktop‑2fa performs it automatically after unlocking the vault.
+The payload is encoded as structured JSON before encryption.  
+No plaintext metadata is stored outside the encrypted region.
 
 ---
 
-## 🧪 Deterministic Testing
+## Migrations
 
-To ensure reproducibility:
+The vault format is versioned.  
+When a new version introduces changes, the CLI performs a safe migration:
 
-- encryption is mocked in tests  
-- deterministic salts/nonces are injected  
-- TOTP generation uses fixed timestamps  
-- filesystem operations run in isolated temp dirs  
+- old vault is decrypted  
+- data is transformed  
+- new vault is written using the updated format  
+- the previous vault is preserved until the new one is confirmed valid  
 
-This enables **99%+ test coverage** without compromising real‑world security.
+This ensures forward compatibility and prevents data loss.
 
 ---
 
-## 🛡 Security Guarantees
-
-- No cloud sync  
-- No telemetry  
-- No external dependencies  
-- All secrets stored locally  
-- Vault integrity verified on every read  
-
-More details in the **Security Model** page.
+## Determ
