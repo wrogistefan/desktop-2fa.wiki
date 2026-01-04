@@ -1,89 +1,190 @@
-# Usage
+## Usage
 
-desktop‑2fa provides a simple, secure CLI for managing TOTP secrets.
-
----
-
-## 🔐 Initialize or Unlock Vault
-
-When you run any command for the first time, you will be asked to set a vault password.
-
-    d2fa list
-
-If the vault already exists, you will be prompted to unlock it.
+`d2fa` is a command‑line tool for managing TOTP tokens using an encrypted local vault.  
+All operations are offline and require unlocking the vault with a password.
 
 ---
 
-## ➕ Add a New TOTP Secret
+## Quick Start
 
-    d2fa add
+Initialize a new vault:
 
-You will be prompted for:
+```
+d2fa init-vault
+```
 
-- account name  
-- issuer  
-- secret (Base32)  
-- algorithm (SHA1 / SHA256 / SHA512)  
-- digits (6 or 8)  
-- period (default: 30 seconds)
+Add a TOTP entry:
 
----
+```
+d2fa add GitHub JBSWY3DPEHPK3PXP
+```
 
-## 📋 List Stored Accounts
+Generate a code:
 
-    d2fa list
-
-Example output:
-
-    1. github (GitHub)
-    2. proton (Proton Mail)
-    3. cloudflare (Cloudflare)
+```
+d2fa code GitHub
+```
 
 ---
 
-## 🔢 Generate a TOTP Code
+## Global Options
 
-    d2fa generate github
+All commands support:
 
-Example output:
-
-    github: 123456 (valid for 27s)
-
-You can also generate by index:
-
-    d2fa generate 1
+- `--password PASSWORD` — provide password directly  
+- `--password-file FILE` — read password from file  
+- `--help` — show help for the command  
 
 ---
 
-## 💾 Backup Vault
+## Commands
 
-    d2fa backup backup.bin
+### `init-vault` — Create a New Vault
 
-This creates an encrypted backup of your vault.
+```
+d2fa init-vault [--force]
+```
 
----
+- Creates a new encrypted vault  
+- `--force` overwrites an existing vault  
 
-## 🔄 Restore Vault
+Examples:
 
-    d2fa restore backup.bin
-
-Restores a previously backed‑up vault file.
-
----
-
-## ⚙ Global Options
-
-    --vault PATH     Use a custom vault file  
-    --verbose        Show debug information  
-    --help           Show help
+```
+d2fa init-vault
+d2fa init-vault --force
+d2fa init-vault --password-file ~/.vault_pass
+```
 
 ---
 
-## 📝 Notes
+### `list` — List All Entries
 
-- All operations require unlocking the vault  
-- No data leaves your machine  
-- TOTP codes follow RFC 6238  
-- Vault integrity is verified on every read  
+```
+d2fa list
+```
 
-More details in the **Vault Architecture** and **Security Model** pages.
+Shows all stored TOTP entries.
+
+---
+
+### `add` — Add a New TOTP Entry
+
+```
+d2fa add ISSUER SECRET
+```
+
+Supports:
+
+- interactive mode (`d2fa add`)  
+- Base32 secrets  
+- otpauth URLs  
+
+Examples:
+
+```
+d2fa add GitHub JBSWY3DPEHPK3PXP
+d2fa add "otpauth://totp/GitHub:user?secret=JBSWY3DPEHPK3PXP&issuer=GitHub"
+```
+
+If the vault does not exist, it is created automatically.
+
+---
+
+### `code` — Generate a TOTP Code
+
+```
+d2fa code NAME
+```
+
+Examples:
+
+```
+d2fa code GitHub
+d2fa code "Google:personal"
+```
+
+---
+
+### `remove` — Delete an Entry
+
+```
+d2fa remove NAME
+```
+
+---
+
+### `rename` — Rename an Entry
+
+```
+d2fa rename OLD_NAME NEW_NAME
+```
+
+---
+
+### `export` — Export Vault to File
+
+```
+d2fa export FILENAME
+```
+
+---
+
+### `import` — Import Vault from File
+
+```
+d2fa import SOURCE_FILE [--force]
+```
+
+`--force` overwrites the existing vault.
+
+---
+
+### `backup` — Create Automatic Backup
+
+```
+d2fa backup
+```
+
+Backups are stored in the vault directory with incremental numbering.
+
+---
+
+## Password Management
+
+Supported password sources:
+
+1. interactive prompt  
+2. `--password`  
+3. `--password-file`  
+
+Passwords are never stored or logged.
+
+---
+
+## Vault Location
+
+Default vault path:
+
+- Linux/macOS: `~/.desktop-2fa/vault`  
+- Windows: `C:\Users\<username>\.desktop-2fa\vault`  
+
+The vault is created automatically on first use.
+
+---
+
+## Common Errors
+
+- **Invalid vault password** — wrong password  
+- **Unsupported vault format** — vault from version < 0.6.0  
+- **Invalid Base32 secret** — malformed TOTP secret  
+- **Entry not found** — name does not exist in vault  
+
+---
+
+## Notes
+
+- All operations are offline  
+- Vault uses AES‑256‑GCM + Argon2  
+- No cloud sync, telemetry, or network access  
+- For advanced usage, see the full User Manual  
