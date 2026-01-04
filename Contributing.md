@@ -1,140 +1,92 @@
-# Contributing
+## Contributing
 
-Contributions to desktop‑2fa are welcome and appreciated.  
-This project values clean code, reproducibility, security, and clear communication.
+Contributions are welcome. `desktop-2fa` is a security‑sensitive, offline‑first project, so all changes must follow strict rules of determinism, reproducibility, and clarity.
 
----
+Before opening a pull request, please make sure your changes follow the project’s core principles:
 
-## 🤝 How to Contribute
+- **Offline‑only:** no network access, no sync, no telemetry, no cloud features.  
+- **Deterministic behavior:** code must behave the same across platforms and environments.  
+- **Minimalism:** avoid unnecessary abstractions and heavy dependencies.  
+- **Security first:** changes must not weaken the vault model, encryption, or threat assumptions.  
+- **Reproducibility:** tests must be isolated, deterministic, and must not touch real user vaults.
 
-You can contribute in several ways:
+### Development setup
 
-- reporting bugs  
-- proposing features  
-- improving documentation  
-- submitting pull requests  
-- reviewing existing issues and PRs  
-- sharing feedback on usability and security
+```
+git clone https://github.com/wrogistefan/desktop-2fa
+cd desktop-2fa
+pip install -e .[dev]
+```
 
-All contributions are reviewed with care and respect.
+Run the CLI locally:
 
----
+```
+desktop-2fa --help
+```
 
-## 🐛 Reporting Issues
+### Code quality
 
-Before opening an issue:
+The project uses:
 
-1. Check if the problem already exists in Issues  
-2. Include clear reproduction steps  
-3. Add environment details (OS, Python version)  
-4. Provide expected vs. actual behavior  
-5. Attach logs or error messages if relevant
+- **Ruff** — linting  
+- **Black** — formatting  
+- **MyPy** — static typing  
+- **pytest** — deterministic test suite
 
-Good issue reports save everyone time.
+Run all checks locally:
 
----
+```
+ruff check .
+black .
+mypy .
+pytest
+```
 
-## 🔧 Submitting Pull Requests
+All pull requests must pass CI before merging.
 
-To submit a PR:
+### Tests
 
-1. Fork the repository  
-2. Create a feature branch  
-3. Make your changes  
-4. Add or update tests  
-5. Run linting and type checks  
-6. Submit a PR with a clear description
-
-PRs should be:
-
-- small and focused  
-- well‑tested  
-- consistent with project style  
-- aligned with the roadmap
-
----
-
-## 🧼 Code Style
-
-desktop‑2fa uses:
-
-- **Ruff** for linting  
-- **Black** for formatting  
-- **Mypy** for static typing  
-- **pytest** for testing
-
-Run checks locally:
-
-    ruff check .
-    black .
-    mypy .
-    pytest
-
-All PRs must pass CI before merging.
-
----
-
-## 🧪 Tests
-
-Tests must be:
+All tests must be:
 
 - deterministic  
 - isolated  
 - reproducible  
-- free from real vault access  
-- using temp directories  
-- mocking encryption when needed
+- using temporary directories  
+- not interacting with real vault files  
+- mocking encryption or filesystem operations when appropriate
 
-If you add new functionality, add tests for it.
+If you add new functionality, you must add tests for it.
 
----
+### Repository structure
 
-## 🛠 Development Setup
+- `desktop_2fa/` — main application code  
+- `vault/` — vault logic and encryption  
+- `cli/` — command‑line interface  
+- `tests/` — deterministic test suite  
+- `docs/` — internal documentation (if present)
 
-Clone and install dev dependencies:
+### Pull request guidelines
 
-    git clone https://github.com/wrogistefan/desktop-2fa
-    cd desktop-2fa
-    pip install -e .[dev]
+A good PR should:
 
-Run the full suite:
+- be small and focused  
+- include tests  
+- update documentation if needed  
+- pass all checks (lint, format, type, tests)  
+- explain the reasoning behind the change  
+- avoid introducing new dependencies unless strictly necessary  
+- include a clear threat‑model justification for security‑related changes
 
-    pytest
-    ruff check .
-    mypy .
+### Not accepted
 
----
+To keep the project aligned with its philosophy, the following will not be accepted:
 
-## 📐 Design Principles
+- cloud sync, backup, or online accounts  
+- telemetry or analytics  
+- network access of any kind  
+- features that weaken determinism  
+- features that increase attack surface without strong justification  
+- heavy UI frameworks or large dependencies
 
-desktop‑2fa follows these principles:
+Every contribution helps keep `desktop-2fa` secure, transparent, and fully open‑source.
 
-- local‑first  
-- offline‑only  
-- minimal dependencies  
-- transparent architecture  
-- reproducible behavior  
-- secure by default  
-- CLI‑first UX
-
-Contributions should respect these foundations.
-
----
-
-## 💬 Communication
-
-Use GitHub Issues or Discussions for:
-
-- questions  
-- design proposals  
-- roadmap suggestions  
-- security concerns  
-- general feedback
-
-Be respectful, constructive, and clear.
-
----
-
-## ❤️ Thank You
-
-Every contribution — big or small — helps make desktop‑2fa better, safer, and more useful for everyone.
