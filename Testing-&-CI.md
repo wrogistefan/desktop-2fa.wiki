@@ -1,81 +1,38 @@
-# Testing & CI
+## Testing & CI
 
-desktop‑2fa is tested with full isolation, deterministic inputs, and 99%+ coverage.
+`desktop-2fa` uses a fully isolated, deterministic test suite to ensure predictable behavior across platforms and Python versions. Tests focus on correctness, security‑critical paths, and reproducibility rather than artificial 100% coverage targets.
 
----
+### Test Strategy
 
-## 🧪 Test Strategy
+- **CLI commands tested via subprocess**  
+  Ensures real execution paths and consistent behavior across shells.
 
-- CLI commands tested via subprocess  
-- Vault operations tested with temp files  
-- Encryption mocked for reproducibility  
-- TOTP generation uses fixed timestamps  
-- Edge cases and error handling covered
+- **Vault operations tested with temporary directories**  
+  No test ever touches a real user vault.
 
----
+- **Encryption mocked when appropriate**  
+  Allows deterministic outputs and reproducible test runs.
 
-## 📦 Coverage
+- **TOTP generation uses fixed timestamps**  
+  Guarantees stable results independent of system time.
 
-- 99%+ line coverage  
-- 100% of CLI commands tested  
-- Vault read/write paths fully exercised  
-- Backup/restore verified  
-- Argon2 and AES logic mocked + validated
+- **Edge cases and error handling covered**  
+  Includes malformed input, missing vaults, invalid secrets, and corrupted files.
 
-Coverage reports available via `pytest --cov`.
+### Coverage Philosophy
 
----
+The project maintains **high coverage on all critical components** (vault, crypto, CLI flows).  
+Non‑critical branches (e.g., print statements, defensive fallbacks) are **intentionally not forced** to 100%, as doing so would add noise without improving security or reliability.
 
-## 🧼 Linting & Style
+### Running Tests
 
-- **Ruff** for linting  
-- **Black** for formatting  
-- **Mypy** for static typing  
-- **pyproject.toml** for unified config
+```
+pytest
+```
 
-Run locally with:
+### Linting & Style
 
-    ruff check .
-    black .
-    mypy .
+The project uses:
 
----
-
-## 🔁 CI Matrix
-
-GitHub Actions runs tests on:
-
-- Python 3.11  
-- Python 3.12  
-- Linux, macOS, Windows  
-- Latest dependencies
-
-All PRs and pushes trigger full test + lint workflow.
-
----
-
-## 🧪 Determinism
-
-Tests are designed to be:
-
-- reproducible  
-- isolated  
-- free from system clock or entropy dependencies
-
-This ensures long‑term reliability and contributor confidence.
-
----
-
-## 🛠 Dev Setup
-
-Install with:
-
-    pip install -e .[dev]
-
-Then run:
-
-    pytest
-    ruff check .
-    mypy .
-
-More details in the **Contributing** page.
+- **Ruff** — linting  
+- **Black**
