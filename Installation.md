@@ -1,45 +1,56 @@
-# Installation
+## Installation
 
-desktop‑2fa is available on PyPI and works on Linux, macOS, and Windows.
+`desktop-2fa` is distributed as a Python package and works on Linux, macOS, and Windows. It has no external services, no network requirements, and no background daemons. Once installed, the `desktop-2fa` CLI is immediately available.
 
-## 📦 Install from PyPI
+### Requirements
+- Python **3.11 or newer**  
+  (the project is tested on Python **3.11–3.13**; earlier versions such as 3.9–3.10 are not supported)
 
-The recommended way to install:
+### Install from PyPI
 
+Install the stable release:
+
+```
 pip install desktop-2fa
+```
 
+Verify that the CLI is available:
 
-This installs the `d2fa` command globally.
+```
+desktop-2fa --help
+```
 
-## 🧪 Optional: Install in a Virtual Environment
+### Upgrade to the latest version
 
-python3 -m venv .venv
-source .venv/bin/activate   # Linux/macOS
-.venv\Scripts\activate      # Windows
+```
+pip install --upgrade desktop-2fa
+```
 
-pip install desktop-2fa
+### Development installation
 
+If you want to contribute or run the project from source:
 
-## 🔐 Vault Location
-
-By default, desktop‑2fa stores its encrypted vault here:
-
-- **Linux/macOS:** `~/.local/share/desktop-2fa/vault.bin`
-- **Windows:** `%APPDATA%\desktop-2fa\vault.bin`
-
-You can override this with:
-d2fa --vault /path/to/custom-vault.bin
-
-
-## 🛠 Development Setup
-
+```
 git clone https://github.com/wrogistefan/desktop-2fa
 cd desktop-2fa
 pip install -e .[dev]
+```
 
+Run the CLI locally:
 
-This installs dev tools (Ruff, Black, Mypy, pytest) and enables local development.
+```
+desktop-2fa --help
+```
 
-More details in the **Usage** and **Vault Architecture** pages.
+### Uninstallation
 
+```
+pip uninstall desktop-2fa
+```
 
+### Notes
+
+- No network access is required at any point during usage.  
+- All data is stored locally in an encrypted vault.  
+- The tool does not modify system configuration or create global state.  
+- The vault location is platform‑specific and documented in the Security Model and Vault Architecture pages.
